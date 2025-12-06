@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026 東京蜜月・Love & Magic</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- SortableJS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+
+    <script>
+        // Global Error Handler
+        window.onerror = function(msg, url, line, col, error) {
+            if (msg.indexOf('ResizeObserver') === -1) {
+                console.error("Error: " + msg + "\nLine: " + line);
+            }
+            return false;
+        };
+
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'sakura': '#FFD1DC',
+                        'sakura-dark': '#FF9EAA',
+                        'fuji': '#A2D2FF',
+                        'fuji-dark': '#7CB9E8',
+                        'paper': '#FDFBF7',
+                        'stamp': '#E57373',
+                    },
+                    fontFamily: {
+                        'sans': ['"Zen Maru Gothic"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FDFBF7;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 209, 220, 0.4) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(162, 210, 255, 0.4) 0%, transparent 20%),
+                url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.6' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+            font-family: 'Zen Maru Gothic', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 90px;
+            user-select: none;
+        }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 20px rgba(162, 210, 255, 0.2);
+            border-radius: 24px;
+        }
+        .banner-container {
+            height: 240px; width: 100%; overflow: hidden; position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); background-color: #eee;
+        }
+        .banner-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to top, #FDFBF7 5%, rgba(255, 209, 220, 0.3) 40%, rgba(162, 210, 255, 0.2) 100%);
+            mix-blend-mode: lighten;
+        }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        
+        @keyframes stampIn {
+            0% { transform: scale(3) rotate(-15deg); opacity: 0; }
+            50% { transform: scale(0.9) rotate(-15deg); opacity: 1; }
+            70% { transform: scale(1.1) rotate(-15deg); }
+            100% { transform: scale(1) rotate(-15deg); opacity: 0.9; }
+        }
+        .stamp-mark {
+            position: absolute;
+            top: 50%; left: 50%;
+            width: 80px; height: 80px;
+            margin-top: -40px; margin-left: -40px;
+            border: 3px solid #E57373;
+            border-radius: 50%;
+            color: #E57373;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            font-weight: 900;
+            font-size: 14px;
+            letter-spacing: 1px;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 0 2px rgba(229, 115, 115, 0.3) inset;
+            z-index: 20;
+            animation: stampIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+
+        .nav-pill.active {
+            background: linear-gradient(135deg, #FFD1DC 0%, #A2D2FF 100%);
+            color: white; font-weight: 700; box-shadow: 0 4px 10px rgba(255, 158, 170, 0.3); transform: scale(1.05);
+        }
+        .nav-pill { transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .loader {
+            border: 3px solid #f3f3f3; border-top: 3px solid #FF9EAA; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .drag-handle { cursor: grab; touch-action: none; }
+        .drag-handle:active { cursor: grabbing; }
+        .sortable-ghost { opacity: 0.4; background: #f3f4f6; }
+        .sortable-drag { opacity: 1; background: white; transform: scale(1.02); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+
+        .calc-btn {
+            background: white; border: 1px solid #f0f0f0; border-radius: 16px; font-size: 1.2rem; font-weight: bold; color: #666;
+            display: flex; align-items: center; justify-content: center; transition: active 0.1s; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .calc-btn:active { background: #f9f9f9; transform: scale(0.95); }
+        .calc-btn.op { background: #fff5f7; color: #FF9EAA; border-color: #ffe0e6; }
+        .calc-btn.eq { background: linear-gradient(135deg, #A2D2FF 0%, #7CB9E8 100%); color: white; border: none; }
+    </style>
+</head>
+<body class="text-gray-600">
+
+    <header id="top-anchor" class="banner-container group relative">
+        <img id="banner-img" src="https://content.fun-japan.jp/renewal-prod/cms/articles/content/batchjpg_2025-10-07-12-46-06.jpg" alt="Japan Honeymoon" class="w-full h-full object-cover transition-opacity duration-700">
+        <div class="banner-overlay pointer-events-none"></div>
+        <div class="absolute inset-0 flex items-end justify-center pb-8 pointer-events-none z-10">
+            <h1 class="text-2xl font-bold text-gray-600 drop-shadow-sm tracking-[0.2em] font-sans bg-white/40 backdrop-blur-sm px-4 py-1 rounded-full border border-white/50 text-center leading-relaxed mx-4">TOKYO HONEYMOON</h1>
+        </div>
+    </header>
+
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-xl shadow-sm py-3 px-1 border-b border-white/50">
+        <div class="flex justify-between items-center max-w-lg mx-auto overflow-x-auto hide-scrollbar px-2 gap-2">
+            <button onclick="switchTab('plan')" class="nav-pill active flex-1 py-2 rounded-2xl flex flex-col items-center justify-center min-w-[3.5rem]">
+                <i class="fa-solid fa-map-location-dot text-lg mb-0.5"></i><span class="text-[9px] tracking-wider">PLAN</span>
+            </button>
+            <button onclick="switchTab('wallet')" class="nav-pill flex-1 py-2 rounded-2xl flex flex-col items-center justify-center min-w-[3.5rem]">
+                <i class="fa-solid fa-wallet text-lg mb-0.5"></i><span class="text-[9px] tracking-wider">WALLET</span>
+            </button>
+            <button onclick="switchTab('shopping')" class="nav-pill flex-1 py-2 rounded-2xl flex flex-col items-center justify-center min-w-[3.5rem]">
+                <i class="fa-solid fa-bag-shopping text-lg mb-0.5"></i><span class="text-[9px] tracking-wider">BUY</span>
+            </button>
+            <button onclick="switchTab('photo')" class="nav-pill flex-1 py-2 rounded-2xl flex flex-col items-center justify-center min-w-[3.5rem]">
+                <i class="fa-solid fa-camera-retro text-lg mb-0.5"></i><span class="text-[9px] tracking-wider">PHOTO</span>
+            </button>
+            <button onclick="switchTab('info')" class="nav-pill flex-1 py-2 rounded-2xl flex flex-col items-center justify-center min-w-[3.5rem]">
+                <i class="fa-solid fa-circle-info text-lg mb-0.5"></i><span class="text-[9px] tracking-wider">INFO</span>
+            </button>
+            <button onclick="switchTab('memo')" class="nav-pill flex-1 py-2 rounded-2xl flex flex-col items-center justify-center min-w-[3.5rem]">
+                <i class="fa-solid fa-note-sticky text-lg mb-0.5"></i><span class="text-[9px] tracking-wider">MEMO</span>
+            </button>
+             <button onclick="switchTab('list')" class="nav-pill flex-1 py-2 rounded-2xl flex flex-col items-center justify-center min-w-[3.5rem]">
+                <i class="fa-solid fa-clipboard-check text-lg mb-0.5"></i><span class="text-[9px] tracking-wider">LIST</span>
+            </button>
+        </div>
+    </nav>
+
+    <main id="app-content" class="container mx-auto px-4 mt-6 max-w-lg min-h-screen pb-24"></main>
+
+    <button onclick="scrollToTop()" class="fixed bottom-24 right-5 w-12 h-12 bg-white/90 backdrop-blur rounded-full shadow-lg flex items-center justify-center text-sakura-dark border border-sakura z-40 transition-transform active:scale-90 hover:shadow-xl">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <!-- Generic Modal -->
+    <div id="modal-overlay" class="fixed inset-0 bg-sakura/10 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-sm p-6 relative animate-fade-in max-h-[90vh] overflow-y-auto hide-scrollbar shadow-2xl bg-white">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-300 hover:text-gray-500 z-10 w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs p-6 rounded-3xl shadow-2xl animate-fade-in text-center border-2 border-white">
+            <div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4 text-red-400 text-2xl shadow-inner">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800 mb-2">確定要刪除嗎？</h3>
+            <p id="confirm-msg" class="text-xs text-gray-500 mb-6 leading-relaxed">刪除後將無法復原此項目。<br>您確定要繼續嗎？</p>
+            <div class="flex gap-3">
+                <button onclick="closeConfirm(false)" class="flex-1 py-3 bg-gray-50 text-gray-500 rounded-2xl font-bold hover:bg-gray-100 transition-colors">取消</button>
+                <button id="confirm-btn-ok" class="flex-1 py-3 bg-red-400 text-white rounded-2xl font-bold shadow-md hover:bg-red-500 transition-colors">刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Input Modal -->
+    <div id="input-modal" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-[60] hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs p-6 rounded-2xl shadow-2xl animate-fade-in">
+            <h3 id="input-title" class="text-lg font-bold text-gray-800 mb-4 text-center">輸入內容</h3>
+            <input id="input-value" type="text" class="w-full border border-gray-300 p-3 rounded-xl mb-6 focus:outline-none focus:border-sakura text-gray-700" placeholder="請輸入...">
+            <div class="flex gap-3">
+                <button onclick="closeInput(false)" class="flex-1 py-2 bg-gray-100 text-gray-600 rounded-xl font-bold">取消</button>
+                <button id="input-btn-save" class="flex-1 py-2 bg-sakura text-white rounded-xl font-bold shadow-md">儲存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Preview Modal -->
+    <div id="img-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[60] hidden flex items-center justify-center p-4" onclick="closeImgModal()">
+        <img id="preview-img" src="" class="max-w-full max-h-[90vh] rounded-lg shadow-2xl border-4 border-white/10">
+    </div>
+
+    <!-- Calculator Modal -->
+    <div id="calc-modal" class="fixed inset-0 bg-black/30 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full sm:w-[360px] sm:rounded-3xl rounded-t-3xl p-6 shadow-2xl animate-fade-in pb-10 sm:pb-6 border-t border-white/50">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-bold text-gray-700 flex items-center gap-2"><i class="fa-solid fa-calculator text-sakura-dark"></i> 計算機</h3>
+                <button onclick="closeCalc()" class="text-gray-300 hover:text-gray-500 w-8 h-8"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="bg-gray-50 p-4 rounded-2xl mb-4 text-right shadow-inner border border-gray-100">
+                <div id="calc-display" class="text-3xl font-bold text-gray-700 font-mono tracking-wide">0</div>
+            </div>
+            <div class="grid grid-cols-4 gap-3 h-72">
+                <button onclick="calcInput('C')" class="calc-btn text-red-400">C</button>
+                <button onclick="calcInput('/')" class="calc-btn op">÷</button>
+                <button onclick="calcInput('*')" class="calc-btn op">×</button>
+                <button onclick="calcInput('del')" class="calc-btn text-gray-400"><i class="fa-solid fa-delete-left"></i></button>
+                
+                <button onclick="calcInput('7')" class="calc-btn">7</button>
+                <button onclick="calcInput('8')" class="calc-btn">8</button>
+                <button onclick="calcInput('9')" class="calc-btn">9</button>
+                <button onclick="calcInput('-')" class="calc-btn op">-</button>
+                
+                <button onclick="calcInput('4')" class="calc-btn">4</button>
+                <button onclick="calcInput('5')" class="calc-btn">5</button>
+                <button onclick="calcInput('6')" class="calc-btn">6</button>
+                <button onclick="calcInput('+')" class="calc-btn op">+</button>
+                
+                <button onclick="calcInput('1')" class="calc-btn">1</button>
+                <button onclick="calcInput('2')" class="calc-btn">2</button>
+                <button onclick="calcInput('3')" class="calc-btn">3</button>
+                <button onclick="calcInput('=')" class="calc-btn eq row-span-2 shadow-lg shadow-fuji/30">=</button>
+                
+                <button onclick="calcInput('0')" class="calc-btn col-span-2">0</button>
+                <button onclick="calcInput('.')" class="calc-btn">.</button>
+            </div>
+            <button onclick="useCalcResult()" class="w-full mt-5 bg-gradient-to-r from-fuji to-fuji-dark text-white py-3.5 rounded-2xl font-bold shadow-lg shadow-fuji/30 hover:opacity-90 active:scale-95 transition-all">帶入金額</button>
+        </div>
+    </div>
+
+    <script>
+        // --- API Helpers ---
+        const LOCATIONS = {
+            "tokyo": { lat: 35.6895, lon: 139.6917, name: "東京市區" },
+            "urayasu": { lat: 35.6531, lon: 139.8978, name: "迪士尼" },
+            "fuji": { lat: 35.4988, lon: 138.7698, name: "河口湖" },
+            "kawagoe": { lat: 35.9251, lon: 139.4858, name: "川越" },
+            "shinjuku": { lat: 35.6938, lon: 139.7034, name: "新宿" },
+            "shibuya": { lat: 35.6580, lon: 139.7016, name: "澀谷" }
+        };
+
+        function getWeatherIcon(code) {
+            if (code === 0) return 'fa-sun';
+            if (code >= 1 && code <= 3) return 'fa-cloud-sun';
+            if (code >= 45 && code <= 48) return 'fa-smog';
+            if (code >= 51 && code <= 67) return 'fa-cloud-rain';
+            if (code >= 71 && code <= 77) return 'fa-snowflake';
+            if (code >= 80 && code <= 82) return 'fa-cloud-showers-heavy';
+            if (code >= 95) return 'fa-bolt';
+            return 'fa-cloud';
+        }
+
+        async function fetchWeatherData(locKey) {
+            if(!LOCATIONS[locKey]) return null;
+            const loc = LOCATIONS[locKey];
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,weather_code&hourly=precipitation_probability&timezone=Asia%2FTokyo&forecast_days=1`;
+            try {
+                const res = await fetch(url);
+                const data = await res.json();
+                const tokyoTime = new Date().toLocaleString("en-US", {timeZone: "Asia/Tokyo"});
+                const currentHour = new Date(tokyoTime).getHours();
+                const current = data.current;
+                const hourlyProb = data.hourly.precipitation_probability[currentHour];
+                const weatherInfo = {
+                    icon: getWeatherIcon(current.weather_code),
+                    temp: `${Math.round(current.temperature_2m)}°C`,
+                    feel: `體感 ${Math.round(current.apparent_temperature)}°C`,
+                    prob: `${hourlyProb}%`,
+                    timestamp: new Date().toLocaleTimeString('zh-TW', {hour: '2-digit', minute:'2-digit'})
+                };
+                weatherData[locKey] = weatherInfo;
+                return weatherInfo;
+            } catch (error) { console.error(error); return null; }
+        }
+
+        async function refreshAllWeather() {
+            const btn = document.getElementById('refreshAllBtn');
+            if(btn) btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 更新中...';
+            const keys = Object.keys(LOCATIONS);
+            for(const key of keys) { await fetchWeatherData(key); }
+            renderInfo(document.getElementById('app-content'));
+        }
+
+        async function refreshSingleWeather(locKey, btnId) {
+            const btn = document.getElementById(btnId);
+            if(btn) btn.classList.add('fa-spin');
+            await fetchWeatherData(locKey);
+            if(currentTab === 'plan') renderPlan(document.getElementById('app-content'));
+            else if(currentTab === 'info') renderInfo(document.getElementById('app-content'));
+        }
+
+        // --- Initial Data ---
+        const weatherMock = {
+            "urayasu": { icon: "fa-sun", temp: "--°C", feel: "體感 --°C", prob: "--%" },
+            "shinjuku": { icon: "fa-cloud-sun", temp: "--°C", feel: "體感 --°C", prob: "--%" },
+            "kawagoe": { icon: "fa-wind", temp: "--°C", feel: "體感 --°C", prob: "--%" },
+            "shibuya": { icon: "fa-cloud", temp: "--°C", feel: "體感 --°C", prob: "--%" },
+            "tokyo": { icon: "fa-sun", temp: "--°C", feel: "體感 --°C", prob: "--%" },
+            "fuji": { icon: "fa-snowflake", temp: "--°C", feel: "體感 --°C", prob: "--%" }
+        };
+
+        const initialData = {
+            banner: "https://content.fun-japan.jp/renewal-prod/cms/articles/content/batchjpg_2025-10-07-12-46-06.jpg",
+            plan: [
+                {
+                    date: "2026-01-12", day: "Mon", title: "抵達東京", weatherLoc: "urayasu",
+                    events: [
+                        { time: "07:15", title: "長榮航空 BR192", type: "transport", loc: "松山機場 (TSA)", desc: "07:15 出發 -> 11:15 抵達羽田 (HND)。" },
+                        { time: "11:15", title: "抵達羽田機場", type: "transport", loc: "羽田機場 T3", desc: "入境審查、領取行李、購買飲用水。" },
+                        { time: "12:15", title: "利木津巴士", type: "transport", loc: "羽田機場巴士站", desc: "搭乘往「迪士尼度假區」方向巴士。" },
+                        { time: "13:30", title: "夢幻泉鄉飯店 Check-in", type: "hotel", loc: "Tokyo DisneySea Fantasy Springs Hotel", desc: "入住夢幻泉鄉城堡，寄放行李，參觀大廳。" },
+                        { time: "15:00", title: "入園 Disneyland", type: "activity", loc: "Tokyo Disneyland", desc: "持 Early Evening Passport 入園。" },
+                        { time: "20:30", title: "迪士尼煙火", type: "activity", loc: "", desc: "欣賞 Sky Full of Colors 煙火秀。" }
+                    ]
+                },
+                {
+                    date: "2026-01-13", day: "Tue", title: "迪士尼樂園", weatherLoc: "urayasu",
+                    events: [
+                        { time: "09:00", title: "Land 入園", type: "activity", loc: "Tokyo Disneyland", desc: "提早排隊，首衝「美女與野獸」。" },
+                        { time: "12:00", title: "午餐：紅心女王宴會大廳", type: "food", loc: "Queen of Hearts Banquet Hall", desc: "推薦：烤雞、漢堡排。" },
+                        { time: "15:00", title: "遊行：和諧色彩", type: "activity", loc: "", desc: "佔好位置欣賞日間遊行。" },
+                        { time: "18:00", title: "晚餐：園區小吃", type: "food", loc: "", desc: "米奇刈包、吉拿棒。" }
+                    ]
+                },
+                {
+                    date: "2026-01-14", day: "Wed", title: "迪士尼海洋", weatherLoc: "urayasu",
+                    events: [
+                        { time: "07:30", title: "行李寄送", type: "hotel", loc: "", desc: "退房，將行李寄送至「玩具總動員飯店」。" },
+                        { time: "08:15", title: "專屬入口入園 (Sea)", type: "activity", loc: "Tokyo DisneySea", desc: "利用飯店住客專屬通道入園。" },
+                        { time: "08:30", title: "冰雪奇緣之旅", type: "star", loc: "Frozen Journey", desc: "優先體驗夢幻泉鄉新設施。" },
+                        { time: "14:30", title: "翱翔：夢幻奇航", type: "activity", loc: "Soaring: Fantastic Flight", desc: "建議購買 DPA。" },
+                        { time: "21:00", title: "入住玩具總動員飯店", type: "hotel", loc: "Tokyo Disney Resort Toy Story Hotel", desc: "Check-in，中庭與巴斯光年拍照。" }
+                    ]
+                },
+                {
+                    date: "2026-01-15", day: "Thu", title: "移動至市區", weatherLoc: "shinjuku",
+                    events: [
+                        { time: "11:00", title: "退房 & 移動", type: "transport", loc: "", desc: "搭乘電車前往五反田。" },
+                        { time: "13:00", title: "午餐：敘敘苑", type: "food", loc: "Jojoen Shinjuku Odakyu Halc", desc: "新宿小田急 HALC 店 (需預約)。" },
+                        { time: "15:00", title: "Alpen Tokyo", type: "shop", loc: "Alpen Tokyo", desc: "新宿超大運動用品店採購。" },
+                        { time: "18:00", title: "入住 OMO5 五反田", type: "hotel", loc: "OMO5 Tokyo Gotanda by Hoshino Resorts", desc: "Check-in，享受飯店設施。" }
+                    ]
+                },
+                {
+                    date: "2026-01-16", day: "Fri", title: "川越小江戶", weatherLoc: "kawagoe",
+                    events: [
+                        { time: "10:00", title: "前往川越", type: "transport", loc: "Kawagoe Station", desc: "搭乘 JR 埼京線直達。" },
+                        { time: "11:30", title: "冰川神社", type: "activity", loc: "Kawagoe Hikawa Shrine", desc: "體驗釣良緣鯛魚籤。" },
+                        { time: "13:00", title: "午餐：小川菊鰻魚飯", type: "food", loc: "Ogakiku", desc: "百年老店，建議先抽號碼牌。" },
+                        { time: "14:30", title: "藏造老街", type: "activity", loc: "Kurazukuri Street", desc: "時之鐘、菓子屋橫丁。" }
+                    ]
+                },
+                {
+                    date: "2026-01-17", day: "Sat", title: "原宿澀谷時尚", weatherLoc: "shibuya",
+                    events: [
+                        { time: "10:40", title: "AFURI 拉麵", type: "food", loc: "AFURI Harajuku", desc: "柚子鹽拉麵，排第一輪。" },
+                        { time: "13:00", title: "表參道", type: "shop", loc: "Omotesando", desc: "精品街與貓街散步。" },
+                        { time: "17:00", title: "澀谷 Sky", type: "activity", loc: "SHIBUYA SKY", desc: "需提前預約，欣賞東京絕美夜景。" }
+                    ]
+                },
+                {
+                    date: "2026-01-18", day: "Sun", title: "上野秋葉原", weatherLoc: "tokyo",
+                    events: [
+                        { time: "10:30", title: "阿美橫丁", type: "shop", loc: "Ameyoko", desc: "二木的菓子、藥妝採購。" },
+                        { time: "12:30", title: "午餐：鴨to蔥", type: "food", loc: "Kamo to Negi", desc: "人氣鴨肉拉麵。" },
+                        { time: "15:00", title: "秋葉原", type: "shop", loc: "Akihabara", desc: "Yodobashi Camera、動漫周邊。" }
+                    ]
+                },
+                {
+                    date: "2026-01-19", day: "Mon", title: "富士山河口湖", weatherLoc: "fuji",
+                    events: [
+                        { time: "07:00", title: "新宿巴士", type: "transport", loc: "Busta Shinjuku", desc: "搭乘高速巴士前往河口湖。" },
+                        { time: "09:30", title: "Toyota 租車", type: "transport", loc: "Toyota Rent a Car Kawaguchiko", desc: "取車 (預約號: XXXXX)。" },
+                        { time: "10:30", title: "天空鳥居", type: "activity", loc: "Kawaguchi Asama Shrine", desc: "河口淺間神社遙拜所。" },
+                        { time: "15:00", title: "入住 湖のホテル", type: "hotel", loc: "Mizno Hotel", desc: "Check-in，房間可看逆富士。" }
+                    ]
+                },
+                {
+                    date: "2026-01-20", day: "Tue", title: "富士五湖自駕", weatherLoc: "fuji",
+                    events: [
+                        { time: "09:00", title: "西湖、精進湖", type: "activity", loc: "", desc: "開車兜風，欣賞不同角度富士山。" },
+                        { time: "12:00", title: "午餐：Hoto Fudo", type: "food", loc: "Hoto Fudo", desc: "不動茶屋東戀路店 (雲朵建築)。" },
+                        { time: "14:00", title: "新倉山淺間公園", type: "activity", loc: "Arakurayama Sengen Park", desc: "經典忠靈塔與富士山合影。" }
+                    ]
+                },
+                {
+                    date: "2026-01-21", day: "Wed", title: "返回淺草", weatherLoc: "tokyo",
+                    events: [
+                        { time: "10:00", title: "天上山纜車", type: "activity", loc: "Mt. Fuji Panoramic Ropeway", desc: "狸貓茶屋吃糰子。" },
+                        { time: "13:00", title: "還車 & 搭巴士", type: "transport", loc: "Kawaguchiko Station", desc: "還車後搭巴士回新宿。" },
+                        { time: "17:00", title: "入住 格拉斯麗淺草", type: "hotel", loc: "Hotel Gracery Asakusa", desc: "Check-in，離雷門很近。" }
+                    ]
+                },
+                {
+                    date: "2026-01-22", day: "Thu", title: "淺草文化體驗", weatherLoc: "tokyo",
+                    events: [
+                        { time: "09:00", title: "和服體驗", type: "activity", loc: "Asakusa", desc: "預約：月見和服。" },
+                        { time: "11:00", title: "雷門 & 淺草寺", type: "activity", loc: "Senso-ji", desc: "拍照、參拜、求籤。" },
+                        { time: "15:00", title: "晴空塔", type: "shop", loc: "Tokyo Skytree", desc: "Solamachi 逛街。" }
+                    ]
+                },
+                {
+                    date: "2026-01-23", day: "Fri", title: "甜蜜返家", weatherLoc: "tokyo",
+                    events: [
+                        { time: "09:00", title: "前往機場", type: "transport", loc: "Haneda Airport", desc: "搭乘都營淺草線直通羽田機場。" },
+                        { time: "11:00", title: "免稅店採購", type: "shop", loc: "Haneda Airport Duty Free", desc: "購買伴手禮。" },
+                        { time: "12:40", title: "長榮航空 BR191", type: "transport", loc: "Haneda Airport", desc: "12:40 起飛 -> 15:05 抵達松山 (TSA)。" }
+                    ]
+                }
+            ],
+            shopping: [
+                { id: 's1', name: "Panasonic 吹風機 NA0J", loc: "Bic Camera", img: null, bought: false },
+                { id: 's2', name: "合利他命 EX Plus", loc: "Os Drug", img: null, bought: false },
+                { id: 's3', name: "New York Perfect Cheese", loc: "羽田機場", img: null, bought: false }
+            ],
+            wallet: { rate: 0.22, rateMode: 'custom', liveRate: 0.218, expenses: [] },
+            checklist: [
+                { id: 1, text: "護照 (效期6個月以上)", done: false },
+                { id: 2, text: "VJW 線上填寫入境卡", done: false },
+                { id: 3, text: "日幣現金 & 信用卡", done: false },
+                { id: 4, text: "網卡 / 漫遊開通", done: false },
+                { id: 5, text: "駕照日文譯本 (自駕用)", done: false }
+            ],
+            memo: "航班資訊：\n去程 BR192 (07:15 TSA - 11:15 HND)\n回程 BR191 (12:40 HND - 15:05 TSA)\n\n保險單號：\n旅平險 XXXXXXX",
+            photos: [
+                { id: 'p1', name: '迪士尼地球儀', demo: 'https://images.unsplash.com/photo-1545580268-d0df62740283?auto=format&fit=crop&w=300&q=80', userImg: null },
+                { id: 'p2', name: '雷門燈籠', demo: 'https://images.unsplash.com/photo-1565572979203-b09786427306?auto=format&fit=crop&w=300&q=80', userImg: null },
+                { id: 'p3', name: '晴空塔', demo: 'https://images.unsplash.com/photo-1536768310323-272da6df4486?auto=format&fit=crop&w=300&q=80', userImg: null },
+                { id: 'p4', name: '澀谷十字路口', demo: 'https://images.unsplash.com/photo-1542931287-023b922fa89b?auto=format&fit=crop&w=300&q=80', userImg: null },
+                { id: 'p5', name: '河口湖富士山', demo: 'https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=300&q=80', userImg: null },
+                { id: 'p6', name: '東京鐵塔', demo: 'https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?auto=format&fit=crop&w=300&q=80', userImg: null },
+                { id: 'p7', name: '淺草寺', demo: 'https://images.unsplash.com/photo-1596721668665-690226c6d2a4?auto=format&fit=crop&w=300&q=80', userImg: null }
+            ]
+        };
+
+        // --- Logic ---
+        let appData;
+        try {
+            appData = JSON.parse(localStorage.getItem('honeymoon_app_final')) || initialData;
+        } catch(e) {
+            console.error("Data corruption:", e);
+            appData = initialData;
+        }
+        
+        let weatherData = {};
+        let currentTab = 'plan';
+        let currentDayIndex = 0;
+        let sortableInstance = null;
+        let confirmCallback = null;
+        let planExpenseTarget = null; 
+        let inputCallback = null;
+
+        // Migration checks to prevent crashes
+        if(!appData.photos) appData.photos = initialData.photos;
+        if(!appData.wallet) appData.wallet = initialData.wallet;
+        if(!appData.wallet.rateMode) { appData.wallet.rateMode = 'custom'; appData.wallet.liveRate = 0.218; }
+        if(!appData.banner) appData.banner = initialData.banner;
+        if(!appData.plan) appData.plan = initialData.plan;
+
+        function saveData() {
+            try {
+                localStorage.setItem('honeymoon_app_final', JSON.stringify(appData));
+            } catch (e) {
+                alert("儲存空間不足，請刪除部分照片");
+            }
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-pill').forEach(el => {
+                el.classList.remove('active');
+                if (el.onclick.toString().includes(tab)) el.classList.add('active');
+            });
+            window.scrollTo(0,0);
+            const container = document.getElementById('app-content');
+            container.innerHTML = '<div class="flex justify-center py-10"><div class="loader"></div></div>';
+            setTimeout(() => {
+                try {
+                    if (tab === 'plan') renderPlan(container);
+                    else if (tab === 'wallet') renderWallet(container);
+                    else if (tab === 'shopping') renderShopping(container);
+                    else if (tab === 'list') renderList(container);
+                    else if (tab === 'info') renderInfo(container);
+                    else if (tab === 'memo') renderMemo(container);
+                    else if (tab === 'photo') renderPhoto(container);
+                } catch(e) {
+                    container.innerHTML = `<div class="text-red-500 p-5 text-center">頁面載入錯誤: ${e.message}</div>`;
+                    console.error(e);
+                }
+            }, 50);
+        }
+
+        // --- Render Functions ---
+
+        // 1. PLAN
+        function renderPlan(container) {
+            const day = appData.plan[currentDayIndex];
+            const locKey = day.weatherLoc;
+            const wData = weatherData[locKey] || weatherMock[locKey];
+            const isReal = !!weatherData[locKey];
+            const updateTime = isReal ? wData.timestamp : '點擊更新';
+            
+            let dateHtml = `<div class="flex overflow-x-auto hide-scrollbar gap-2 mb-4 px-1">`;
+            appData.plan.forEach((d, idx) => {
+                dateHtml += `<button onclick="setDay(${idx})" class="flex-shrink-0 w-14 h-16 rounded-xl border flex flex-col items-center justify-center transition-all ${idx===currentDayIndex ? 'bg-sakura text-white border-sakura scale-105 shadow-md' : 'bg-white text-gray-400 border-gray-100'}"><span class="text-[10px] font-bold uppercase">${d.day}</span><span class="text-xl font-bold font-sans">${d.date.split('-')[2]}</span></button>`;
+            });
+            dateHtml += `</div>`;
+
+            let weatherHtml = `
+                <div class="glass-card p-4 mb-4 flex items-center justify-between animate-fade-in bg-gradient-to-r from-blue-50 to-white border-l-4 border-fuji">
+                     <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-white flex items-center justify-center text-fuji-dark text-2xl shadow-sm"><i class="fa-solid ${wData.icon}"></i></div>
+                        <div>
+                            <div class="font-bold text-gray-700 text-lg">${wData.temp}</div>
+                            <div class="text-xs text-gray-400">${wData.feel} · 降雨 ${wData.prob}</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <div class="text-xs font-bold text-gray-400 bg-white px-2 py-1 rounded-lg shadow-sm mb-1">${day.title}</div>
+                        <button id="refresh-${locKey}" onclick="refreshSingleWeather('${locKey}', 'refresh-${locKey}')" class="text-fuji hover:text-fuji-dark text-xs flex items-center gap-1 bg-white/50 px-2 py-1 rounded-full transition-colors"><i class="fa-solid fa-rotate-right"></i> ${updateTime}</button>
+                    </div>
+                </div>
+            `;
+
+            let eventsHtml = `<div id="event-list" class="space-y-4 pb-10">`;
+            day.events.forEach((evt, eIdx) => {
+                let icon = 'fa-location-dot', color = 'bg-gray-300';
+                if(evt.type === 'transport') { icon = 'fa-plane'; color = 'bg-blue-400'; }
+                if(evt.type === 'hotel') { icon = 'fa-bed'; color = 'bg-indigo-400'; }
+                if(evt.type === 'food') { icon = 'fa-utensils'; color = 'bg-orange-400'; }
+                if(evt.type === 'shop') { icon = 'fa-bag-shopping'; color = 'bg-pink-400'; }
+                if(evt.type === 'star') { icon = 'fa-star'; color = 'bg-yellow-400'; }
+                const isImp = (evt.type === 'transport' || evt.type === 'hotel');
+
+                eventsHtml += `
+                    <div class="relative flex gap-3 group items-stretch" data-id="${eIdx}">
+                        <div class="flex flex-col items-center gap-1 pt-1">
+                             <div class="w-8 h-8 ${color} rounded-full flex items-center justify-center text-white shadow-sm z-10"><i class="fa-solid ${icon} text-xs"></i></div>
+                             <div class="w-0.5 flex-grow bg-gray-100 my-1"></div>
+                        </div>
+                        <div onclick="editEvent(${currentDayIndex}, ${eIdx})" class="glass-card flex-grow p-3 relative transition-transform ${isImp ? 'border-l-4 border-sakura' : ''} flex gap-3 items-start active:scale-[0.98] cursor-pointer">
+                            <div class="drag-handle w-6 pt-1 flex items-center justify-center text-gray-300 hover:text-gray-500 flex-shrink-0 cursor-grab active:cursor-grabbing" onclick="event.stopPropagation()">
+                                <i class="fa-solid fa-grip-vertical"></i>
+                            </div>
+                            <div class="flex-grow min-w-0">
+                                <div class="flex justify-between items-start mb-1">
+                                    <span class="font-bold text-sakura-dark font-mono bg-sakura/10 px-1 rounded text-sm">${evt.time}</span>
+                                </div>
+                                <h3 class="font-bold text-gray-700 ${evt.type === 'star' ? 'text-yellow-600' : ''}">${evt.title}</h3>
+                                <div class="text-xs text-gray-500 mt-1">
+                                    ${evt.type ? `<span class="bg-gray-100 px-1 rounded mr-1 text-[10px]">${getTypeName(evt.type)}</span>` : ''}
+                                    ${evt.loc ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(evt.loc)}" target="_blank" class="text-fuji hover:text-fuji-dark hover:underline relative z-20" onclick="event.stopPropagation()"><i class="fa-solid fa-location-arrow text-[10px]"></i> ${evt.loc}</a>` : ''}
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1 whitespace-pre-wrap">${evt.desc}</p>
+                                ${evt.cost ? `<div class="mt-2 inline-block bg-fuji/10 text-fuji-dark border border-fuji/20 px-2 py-0.5 rounded-md text-xs font-bold"><i class="fa-solid fa-yen-sign"></i> ${Number(evt.cost).toLocaleString()}</div>` : ''}
+                            </div>
+                            <div class="flex flex-col justify-center pl-2 border-l border-gray-100">
+                                <button onclick="event.stopPropagation(); recordPlanExpense(${currentDayIndex}, ${eIdx})" class="w-10 h-10 rounded-full bg-fuji/20 text-fuji-dark hover:bg-fuji/30 flex items-center justify-center shadow-sm transition-colors" title="記帳">
+                                    <i class="fa-solid fa-yen-sign"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            eventsHtml += `</div><button onclick="addEvent(${currentDayIndex})" class="w-full mt-2 py-3 border-2 border-dashed border-sakura text-sakura-dark rounded-xl font-bold hover:bg-sakura/10"><i class="fa-solid fa-plus"></i> 新增行程</button>`;
+
+            container.innerHTML = dateHtml + weatherHtml + eventsHtml;
+            
+            if(document.getElementById('event-list')) {
+                sortableInstance = new Sortable(document.getElementById('event-list'), {
+                    animation: 150, handle: '.drag-handle', delay: 0,
+                    ghostClass: 'sortable-ghost', dragClass: 'sortable-drag',
+                    onEnd: function (evt) {
+                        const item = appData.plan[currentDayIndex].events.splice(evt.oldIndex, 1)[0];
+                        appData.plan[currentDayIndex].events.splice(evt.newIndex, 0, item);
+                        saveData();
+                    }
+                });
+            }
+        }
+
+        // 2. WALLET
+        function renderWallet(container) {
+            const isLive = appData.wallet.rateMode === 'live';
+            const rate = isLive ? appData.wallet.liveRate : appData.wallet.rate;
+            const total = appData.wallet.expenses.reduce((s, i) => s + Number(i.amount), 0);
+            
+            container.innerHTML = `
+                <div class="animate-fade-in space-y-4">
+                    <div class="glass-card p-5 bg-gradient-to-br from-white to-fuji/20">
+                         <div class="flex justify-between items-start mb-2">
+                            <h3 class="text-xs text-gray-400 font-bold tracking-wider">總花費 TOTAL</h3>
+                            <div class="flex flex-col items-end gap-1">
+                                <div class="flex items-center gap-2 bg-white/60 px-2 py-1 rounded-lg border border-white">
+                                    <span class="text-[10px] text-gray-500 font-bold">匯率</span>
+                                    <input type="number" step="0.001" value="${rate}" onchange="updateRate(this.value)" class="w-12 bg-transparent text-center border-b border-gray-400 text-xs font-mono">
+                                    <button onclick="fetchRate()" class="text-xs text-gray-400 hover:text-fuji ${isLive ? 'text-fuji' : ''}"><i class="fa-solid fa-rotate-right"></i></button>
+                                </div>
+                                <div class="flex gap-2 text-[10px]">
+                                    <label class="cursor-pointer ${isLive ? 'text-fuji font-bold' : 'text-gray-400'}"><input type="radio" name="rm" ${isLive ? 'checked' : ''} onclick="toggleRateMode('live')" class="hidden">即時</label>
+                                    <label class="cursor-pointer ${!isLive ? 'text-sakura-dark font-bold' : 'text-gray-400'}"><input type="radio" name="rm" ${!isLive ? 'checked' : ''} onclick="toggleRateMode('custom')" class="hidden">自訂</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-3xl font-bold text-gray-700">¥${total.toLocaleString()}</div>
+                        <div class="text-sm text-gray-500">≈ NT$${Math.round(total*rate).toLocaleString()}</div>
+                        <button onclick="openCalc()" class="mt-4 w-full py-2 bg-white border border-gray-200 rounded-xl text-gray-600 flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-calculator"></i> 開啟計算機</button>
+                    </div>
+                    <button onclick="openExpenseModal()" class="w-full py-3 bg-fuji text-white rounded-xl shadow-md font-bold"><i class="fa-solid fa-camera"></i> 記一筆</button>
+                    <div class="space-y-3 pb-20">
+                        ${appData.wallet.expenses.slice().reverse().map((item, idx) => `
+                            <div class="glass-card p-3 flex items-center gap-3" onclick="editExpense(${appData.wallet.expenses.length - 1 - idx})">
+                                ${item.img ? `<div onclick="event.stopPropagation(); viewImage('${item.img}')" class="w-12 h-12 rounded-lg bg-cover bg-center cursor-pointer shadow-sm flex-shrink-0" style="background-image:url('${item.img}')"></div>` : `<div class="w-12 h-12 rounded-lg bg-gray-100 flex items-center justify-center text-gray-400 text-lg flex-shrink-0"><i class="fa-solid fa-yen-sign"></i></div>`}
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex justify-between items-baseline"><h4 class="font-bold text-gray-700 truncate">${item.name}</h4><span class="font-mono text-gray-800">¥${Number(item.amount).toLocaleString()}</span></div>
+                                    <div class="flex justify-between text-xs text-gray-400 mt-0.5"><span>${item.date}</span><span>≈ NT$${Math.round(item.amount * rate).toLocaleString()}</span></div>
+                                </div>
+                                <button onclick="event.stopPropagation(); deleteExpense(${appData.wallet.expenses.length - 1 - idx})" class="text-gray-300 hover:text-red-400 w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // 3. SHOPPING
+        function renderShopping(container) {
+            let html = `<div class="grid grid-cols-2 gap-3 pb-20 animate-fade-in">`;
+            appData.shopping.forEach((item, idx) => {
+                html += `
+                    <div class="glass-card overflow-hidden group relative ${item.bought ? 'opacity-60 grayscale' : ''}">
+                        <button onclick="toggleBought(${idx})" class="absolute top-2 left-2 z-10 w-8 h-8 rounded-full ${item.bought ? 'bg-sakura text-white' : 'bg-white/90 text-gray-300'} shadow-sm flex items-center justify-center transition-colors border border-gray-100">
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                        <button onclick="deleteShopItem(${idx})" class="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-white/90 text-red-300 hover:text-red-500 shadow-sm flex items-center justify-center border border-gray-100">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                        <div class="h-32 bg-gray-100 relative">
+                            ${item.img ? `<img src="${item.img}" class="w-full h-full object-cover">` : `<div class="w-full h-full flex items-center justify-center text-gray-300"><i class="fa-solid fa-image text-2xl"></i></div>`}
+                        </div>
+                        <div class="p-3">
+                            <h3 class="font-bold text-gray-700 truncate text-sm">${item.name}</h3>
+                            <p class="text-xs text-gray-400 truncate"><i class="fa-solid fa-location-dot"></i> ${item.loc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `<button onclick="openShopModal()" class="glass-card flex flex-col items-center justify-center h-48 border-2 border-dashed border-gray-300 text-gray-400 hover:text-sakura hover:border-sakura transition-colors"><i class="fa-solid fa-plus text-2xl mb-2"></i><span class="text-xs">新增商品</span></button></div>`;
+            container.innerHTML = html;
+        }
+
+        // 4. LIST
+        function renderList(container) {
+            let html = `<div class="animate-fade-in space-y-6 pb-20"><div class="glass-card p-5"><div class="flex justify-between items-center mb-4"><h3 class="text-lg font-bold text-gray-700 flex items-center gap-2"><i class="fa-solid fa-suitcase text-sakura-dark"></i> 行李清單</h3><button onclick="addListItem()" class="text-xs bg-sakura/20 text-sakura-dark px-2 py-1 rounded-lg font-bold"><i class="fa-solid fa-plus"></i> 新增</button></div><div class="space-y-2">`;
+            appData.checklist.forEach((item, idx) => {
+                html += `
+                    <div class="flex items-center gap-3 group">
+                        <label class="flex-grow flex items-center gap-3 cursor-pointer">
+                            <div class="relative flex items-center">
+                                <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheck(${idx})" class="peer appearance-none w-5 h-5 border-2 border-gray-300 rounded-md checked:bg-sakura checked:border-sakura transition-colors">
+                                <i class="fa-solid fa-check absolute left-0.5 text-white text-[10px] opacity-0 peer-checked:opacity-100"></i>
+                            </div>
+                            <span class="${item.done ? 'text-gray-400 line-through' : 'text-gray-700'} text-sm transition-colors">${item.text}</span>
+                        </label>
+                        <button onclick="editListItem(${idx})" class="text-gray-300 hover:text-gray-500"><i class="fa-solid fa-pen text-xs"></i></button>
+                        <button onclick="deleteListItem(${idx})" class="text-gray-300 hover:text-red-400"><i class="fa-solid fa-trash text-xs"></i></button>
+                    </div>`;
+            });
+            html += `</div></div></div>`;
+            container.innerHTML = html;
+        }
+
+        // 5. INFO
+        function renderInfo(container) {
+            // Weather Cards
+            let weatherCards = Object.keys(LOCATIONS).map(key => {
+                const loc = LOCATIONS[key];
+                const w = weatherData[key] || weatherMock[key];
+                const isReal = !!weatherData[key];
+                return `
+                    <div class="bg-white p-3 rounded-xl shadow-sm flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="text-2xl text-fuji-dark w-8 text-center"><i class="fa-solid ${w.icon}"></i></div>
+                            <div>
+                                <div class="font-bold text-gray-700 text-sm">${loc.name}</div>
+                                <div class="text-xs text-gray-400">${w.temp}</div>
+                            </div>
+                        </div>
+                        <div class="text-right text-xs">
+                             <div class="text-blue-400"><i class="fa-solid fa-umbrella"></i> ${w.prob}</div>
+                             <div class="text-gray-300 text-[10px] mt-1">${isReal ? w.timestamp : '模擬資料'}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Emergency Contacts
+            let emerHtml = `
+                <div class="glass-card p-5 border-l-4 border-red-400 mb-6">
+                    <h3 class="font-bold text-gray-700 mb-4 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-red-400"></i> 緊急求助電話</h3>
+                    <div class="space-y-4 text-sm">
+                        <div class="grid grid-cols-2 gap-4">
+                            <a href="tel:110" class="bg-red-50 p-3 rounded-xl text-center border border-red-100 block hover:bg-red-100 transition-colors">
+                                <div class="text-xs text-gray-500 mb-1">警察局 (報案)</div>
+                                <div class="text-2xl font-bold text-red-500">110</div>
+                            </a>
+                            <a href="tel:119" class="bg-red-50 p-3 rounded-xl text-center border border-red-100 block hover:bg-red-100 transition-colors">
+                                <div class="text-xs text-gray-500 mb-1">火警 / 救護車</div>
+                                <div class="text-2xl font-bold text-red-500">119</div>
+                            </a>
+                        </div>
+                        
+                        <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                            <h4 class="font-bold text-blue-800 mb-2 flex items-center gap-2">
+                                <i class="fa-solid fa-headset"></i> JNTO 遊客熱線
+                            </h4>
+                            <p class="text-xs text-gray-600 mb-2">24小時 英/中/韓 支援</p>
+                            <a href="tel:050-3816-2787" class="text-lg font-bold text-blue-600 block text-center bg-white py-2 rounded-lg shadow-sm hover:bg-blue-50 transition-colors">
+                                050-3816-2787
+                            </a>
+                        </div>
+
+                        <div class="border-t border-gray-100 pt-4">
+                            <h4 class="font-bold text-gray-700 mb-2 text-xs">台北駐日經濟文化代表處 (東京)</h4>
+                            <div class="pl-2 border-l-2 border-gray-200 space-y-3">
+                                <div>
+                                    <div class="text-[10px] text-gray-400">一般聯絡 (上班時間)</div>
+                                    <a href="tel:+81-3-3280-7811" class="text-blue-500 font-mono text-sm block">03-3280-7811</a>
+                                </div>
+                                <div>
+                                    <div class="text-[10px] text-gray-400 flex items-center gap-1"><i class="fa-solid fa-circle-exclamation text-red-400"></i> 緊急聯絡 (下班/假日)</div>
+                                    <div class="flex flex-col gap-2 mt-1">
+                                        <a href="tel:080-1009-7179" class="text-red-500 font-bold font-mono text-sm bg-red-50 px-2 py-1 rounded inline-block w-full text-center border border-red-100">080-1009-7179</a>
+                                        <a href="tel:080-1009-7436" class="text-red-500 font-bold font-mono text-sm bg-red-50 px-2 py-1 rounded inline-block w-full text-center border border-red-100">080-1009-7436</a>
+                                    </div>
+                                    <p class="text-[10px] text-gray-400 mt-1">*僅供車禍、生命安危等緊急情況使用</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gray-50 p-3 rounded-lg flex items-start gap-3 border border-gray-100">
+                            <div class="text-xl text-gray-400 mt-0.5"><i class="fa-solid fa-box-open"></i></div>
+                            <div>
+                                <div class="font-bold text-gray-600 text-xs">遺失物品怎麼辦？</div>
+                                <p class="text-[10px] text-gray-500 mt-1">請前往附近的「交番 (KOBAN)」報案填寫遺失單。若是遺失護照，請聯繫駐日代表處。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML = `
+                <div class="animate-fade-in space-y-6 pb-20">
+                    <div class="glass-card p-5 bg-gradient-to-b from-blue-50 to-white mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-gray-700 text-center">各地天氣概況</h3>
+                            <button id="refreshAllBtn" onclick="refreshAllWeather()" class="text-xs bg-white border border-gray-200 px-3 py-1 rounded-full shadow-sm hover:bg-gray-50 text-fuji-dark"><i class="fa-solid fa-rotate-right"></i> 全部更新</button>
+                        </div>
+                        <div class="space-y-3">${weatherCards}</div>
+                    </div>
+                    ${emerHtml}
+                </div>
+            `;
+        }
+
+        // 6. MEMO
+        function renderMemo(container) {
+            container.innerHTML = `<div class="animate-fade-in pb-20"><div class="glass-card p-5 h-[70vh] flex flex-col"><h3 class="text-lg font-bold text-gray-700 mb-4 flex items-center gap-2"><i class="fa-solid fa-note-sticky text-fuji-dark"></i> 隨手筆記</h3><textarea class="flex-grow w-full p-4 rounded-xl bg-paper border border-gray-200 focus:outline-none focus:border-sakura text-sm leading-relaxed resize-none" oninput="saveMemo(this.value)">${appData.memo}</textarea><div class="mt-4 pt-4 border-t border-gray-100"><h4 class="text-xs text-gray-400 font-bold mb-2">連結偵測</h4><div id="memoLinks" class="space-y-1">${parseLinks(appData.memo)}</div></div></div></div>`;
+        }
+
+        // 7. PHOTO (With Goshuin Stamp Animation)
+        function renderPhoto(container) {
+            let html = `<div class="animate-fade-in space-y-6 pb-20">`;
+            appData.photos.forEach((item, idx) => {
+                const isDone = !!item.userImg;
+                
+                html += `
+                    <div class="glass-card p-4 relative overflow-hidden">
+                        ${isDone ? `
+                        <div class="stamp-mark">
+                            <div class="text-[8px] border-b border-stamp pb-0.5 mb-0.5">TOKYO</div>
+                            <div>達成</div>
+                            <div class="text-[8px] border-t border-stamp pt-0.5 mt-0.5"><i class="fa-solid fa-sakura"></i></div>
+                        </div>` : ''}
+                        
+                        <div class="flex justify-between items-start mb-3">
+                            <h3 class="font-bold text-gray-700 flex items-center gap-2"><i class="fa-solid fa-location-dot text-sakura-dark"></i> ${item.name}</h3>
+                            <div class="flex gap-2">
+                                <button onclick="editPhotoLoc(${idx})" class="text-gray-300 hover:text-fuji w-8 h-8 rounded-full border border-gray-100 flex items-center justify-center bg-white"><i class="fa-solid fa-pen text-xs"></i></button>
+                                <button onclick="deletePhotoLoc(${idx})" class="text-gray-300 hover:text-red-400 w-8 h-8 rounded-full border border-gray-100 flex items-center justify-center bg-white"><i class="fa-solid fa-trash text-xs"></i></button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <div class="text-[10px] text-gray-400 mb-1 text-center">示範</div>
+                                ${item.demo 
+                                    ? `<div class="aspect-square bg-gray-100 rounded-xl overflow-hidden bg-cover bg-center border border-gray-200 relative group" style="background-image:url('${item.demo}')" onclick="viewImage('${item.demo}')">
+                                         <label class="absolute bottom-1 right-1 bg-white/80 p-1 rounded-full cursor-pointer shadow-sm opacity-0 group-hover:opacity-100 transition-opacity" onclick="event.stopPropagation()"><i class="fa-solid fa-camera text-[10px] text-gray-500"></i><input type="file" class="hidden" accept="image/*" onchange="uploadPhoto('demo', ${idx}, this)"></label>
+                                       </div>`
+                                    : `<label class="aspect-square bg-gray-50 rounded-xl flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-200 cursor-pointer hover:bg-gray-100 transition-colors"><i class="fa-solid fa-image text-xl mb-1"></i><span class="text-[10px]">上傳示範</span><input type="file" class="hidden" accept="image/*" onchange="uploadPhoto('demo', ${idx}, this)"></label>`
+                                }
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-sakura-dark font-bold mb-1 text-center">我的打卡</div>
+                                ${item.userImg 
+                                    ? `<div class="aspect-square bg-gray-100 rounded-xl overflow-hidden bg-cover bg-center border-2 border-sakura cursor-pointer relative group" style="background-image:url('${item.userImg}')" onclick="viewImage('${item.userImg}')">
+                                         <button onclick="event.stopPropagation(); removeUserPhoto(${idx})" class="absolute top-1 right-1 bg-red-500/80 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px]"><i class="fa-solid fa-xmark"></i></button>
+                                       </div>`
+                                    : `<label class="aspect-square bg-sakura/10 rounded-xl flex flex-col items-center justify-center text-sakura border-2 border-dashed border-sakura cursor-pointer hover:bg-sakura/20 transition-colors"><i class="fa-solid fa-camera text-xl mb-1"></i><span class="text-[10px]">上傳</span><input type="file" class="hidden" accept="image/*" onchange="uploadPhoto('user', ${idx}, this)"></label>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `<button onclick="addPhotoLoc()" class="w-full py-3 bg-sakura text-white rounded-xl shadow-md font-bold"><i class="fa-solid fa-plus"></i> 新增打卡點</button></div>`;
+            container.innerHTML = html;
+        }
+
+        // --- Handlers ---
+        
+        // Custom Confirm & Input Logic
+        function showConfirm(msg, cb) {
+            document.getElementById('confirm-msg').innerText = msg;
+            confirmCallback = cb;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+        function closeConfirm(result) {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            if (result && confirmCallback) confirmCallback();
+            confirmCallback = null;
+        }
+        document.getElementById('confirm-btn-ok').onclick = () => closeConfirm(true);
+
+        function showInput(title, value, cb) {
+            document.getElementById('input-title').innerText = title;
+            document.getElementById('input-value').value = value;
+            inputCallback = cb;
+            document.getElementById('input-modal').classList.remove('hidden');
+            document.getElementById('input-value').focus();
+        }
+        function closeInput(save) {
+            const val = document.getElementById('input-value').value;
+            document.getElementById('input-modal').classList.add('hidden');
+            if (save && inputCallback && val) inputCallback(val);
+            inputCallback = null;
+        }
+        document.getElementById('input-btn-save').onclick = () => closeInput(true);
+
+        // Plan
+        function setDay(idx) { currentDayIndex = idx; renderPlan(document.getElementById('app-content')); }
+        
+        window.deleteEvent = function(dayIdx, evtIdx) { 
+            showConfirm("確定刪除此行程？", () => { 
+                appData.plan[dayIdx].events.splice(evtIdx, 1); 
+                saveData(); 
+                renderPlan(document.getElementById('app-content')); 
+            });
+        };
+        
+        window.editEvent = function(dayIdx, evtIdx) {
+            const evt = appData.plan[dayIdx].events[evtIdx];
+            showModal(`
+                <h3 class="font-bold mb-3 text-center">編輯行程</h3>
+                <div class="space-y-3">
+                    <input id="eTime" type="time" value="${evt.time}" class="w-full border p-2 rounded-xl">
+                    <input id="eTitle" value="${evt.title}" placeholder="標題" class="w-full border p-2 rounded-xl">
+                    <select id="eType" class="w-full border p-2 rounded-xl bg-white">
+                        <option value="activity" ${evt.type==='activity'?'selected':''}>活動</option>
+                        <option value="food" ${evt.type==='food'?'selected':''}>飲食</option>
+                        <option value="shop" ${evt.type==='shop'?'selected':''}>購物</option>
+                        <option value="transport" ${evt.type==='transport'?'selected':''}>交通</option>
+                        <option value="hotel" ${evt.type==='hotel'?'selected':''}>住宿</option>
+                        <option value="star" ${evt.type==='star'?'selected':''}>重點</option>
+                    </select>
+                    <input id="eLoc" value="${evt.loc||''}" placeholder="地點" class="w-full border p-2 rounded-xl">
+                    <textarea id="eDesc" placeholder="備註" class="w-full border p-2 rounded-xl" rows="3">${evt.desc||''}</textarea>
+                    <button onclick="saveEvent(${dayIdx}, ${evtIdx})" class="w-full bg-fuji text-white py-2 rounded-xl font-bold shadow-md">儲存</button>
+                    <button onclick="deleteEventFromModal(${dayIdx}, ${evtIdx})" class="w-full bg-red-50 text-red-500 py-2 rounded-xl font-bold mt-2">刪除此行程</button>
+                </div>
+            `);
+        };
+        window.saveEvent = function(dayIdx, evtIdx) {
+            const t = document.getElementById('eTime').value, ti = document.getElementById('eTitle').value;
+            if(ti) { 
+                const evt = appData.plan[dayIdx].events[evtIdx];
+                evt.time=t; evt.title=ti; 
+                evt.type = document.getElementById('eType').value;
+                evt.loc = document.getElementById('eLoc').value;
+                evt.desc = document.getElementById('eDesc').value;
+                saveData(); closeModal(); renderPlan(document.getElementById('app-content')); 
+            }
+        };
+        window.deleteEventFromModal = function(dayIdx, evtIdx) {
+             closeModal();
+             showConfirm("確定刪除此行程？", () => {
+                appData.plan[dayIdx].events.splice(evtIdx, 1);
+                saveData();
+                renderPlan(document.getElementById('app-content'));
+             });
+        };
+        window.addEvent = function(dayIdx) {
+            showModal(`
+                <h3 class="font-bold mb-3 text-center">新增行程</h3>
+                <div class="space-y-3">
+                    <input id="nTime" type="time" value="12:00" class="w-full border p-2 rounded-xl">
+                    <input id="nTitle" placeholder="標題" class="w-full border p-2 rounded-xl">
+                    <select id="nType" class="w-full border p-2 rounded-xl bg-white">
+                        <option value="activity">活動</option>
+                        <option value="food">飲食</option>
+                        <option value="shop">購物</option>
+                        <option value="transport">交通</option>
+                        <option value="hotel">住宿</option>
+                        <option value="star">重點</option>
+                    </select>
+                    <input id="nLoc" placeholder="地點 (Google Maps)" class="w-full border p-2 rounded-xl">
+                    <textarea id="nDesc" placeholder="備註 / 筆記" class="w-full border p-2 rounded-xl" rows="3"></textarea>
+                    <button onclick="saveNewEvent(${dayIdx})" class="w-full bg-sakura text-white py-2 rounded-xl font-bold shadow-md">新增</button>
+                </div>
+            `);
+        };
+        window.saveNewEvent = function(dayIdx) {
+            const t = document.getElementById('nTime').value, ti = document.getElementById('nTitle').value;
+            if(ti) { 
+                appData.plan[dayIdx].events.push({
+                    time:t, title:ti, 
+                    type: document.getElementById('nType').value,
+                    loc: document.getElementById('nLoc').value,
+                    desc: document.getElementById('nDesc').value
+                }); 
+                appData.plan[dayIdx].events.sort((a,b)=>a.time.localeCompare(b.time)); 
+                saveData(); closeModal(); renderPlan(document.getElementById('app-content')); 
+            }
+        };
+
+        // Wallet
+        window.toggleRateMode = function(mode) { appData.wallet.rateMode = mode; saveData(); renderWallet(document.getElementById('app-content')); };
+        window.updateRate = function(v) { appData.wallet.rate=parseFloat(v); appData.wallet.rateMode='custom'; saveData(); renderWallet(document.getElementById('app-content')); };
+        window.fetchRate = async function() { 
+            try { const r = await (await fetch('https://api.exchangerate-api.com/v4/latest/JPY')).json(); 
+            appData.wallet.liveRate = parseFloat((r.rates.TWD + 0.002).toFixed(3)); appData.wallet.rateMode='live'; saveData(); renderWallet(document.getElementById('app-content')); alert('匯率已更新'); } catch(e){ alert('更新失敗'); } 
+        };
+        window.openExpenseModal = function(idx=null, amt='') {
+            const item = idx!==null ? appData.wallet.expenses[idx] : {date: new Date().toISOString().split('T')[0], cat:'飲食', name:'', amount: amt, img:null};
+            showModal(`
+                <h3 class="font-bold mb-3">${idx!==null?'編輯':'記一筆'}</h3>
+                <input id="exDate" type="date" value="${item.date}" class="w-full border p-2 rounded mb-2">
+                <select id="exCat" class="w-full border p-2 rounded mb-2"><option value="飲食" ${item.cat==='飲食'?'selected':''}>飲食</option><option value="交通" ${item.cat==='交通'?'selected':''}>交通</option><option value="購物" ${item.cat==='購物'?'selected':''}>購物</option></select>
+                <input id="exName" placeholder="項目" value="${item.name}" class="w-full border p-2 rounded mb-2">
+                <input id="exAmt" type="number" placeholder="金額" value="${item.amount}" class="w-full border p-2 rounded mb-2">
+                <label class="block w-full border-2 border-dashed p-2 text-center rounded mb-3 cursor-pointer"><i class="fa-solid fa-camera"></i> ${item.img?'更換照片':'上傳照片'}<input type="file" id="exFile" class="hidden" accept="image/*"></label>
+                <button onclick="saveExpense(${idx})" class="w-full bg-fuji text-white py-2 rounded">儲存</button>
+            `);
+        };
+        window.saveExpense = function(idx) {
+            const d=document.getElementById('exDate').value, c=document.getElementById('exCat').value, n=document.getElementById('exName').value, a=document.getElementById('exAmt').value, f=document.getElementById('exFile').files[0];
+            if(!n || !a) return alert('請輸入資料');
+            const save = (img) => {
+                const data = {date:d, cat:c, name:n, amount:a, img: img || (idx!==null?appData.wallet.expenses[idx].img:null)};
+                if(idx!==null) appData.wallet.expenses[idx] = data; else appData.wallet.expenses.push(data);
+                
+                // NEW: Update Plan Cost if tracking
+                if(planExpenseTarget) {
+                   const {dIdx, eIdx} = planExpenseTarget;
+                   if(appData.plan[dIdx] && appData.plan[dIdx].events[eIdx]) {
+                       appData.plan[dIdx].events[eIdx].cost = a;
+                   }
+                   planExpenseTarget = null; // Reset
+                }
+                
+                saveData(); closeModal(); 
+                if(currentTab === 'wallet') renderWallet(document.getElementById('app-content'));
+                else if(currentTab === 'plan') renderPlan(document.getElementById('app-content')); // Re-render plan to show cost
+            };
+            if(f) processImage(f, save); else save(null);
+        };
+        
+        // New function to record expense directly from plan
+        window.recordPlanExpense = function(dayIdx, evtIdx) {
+            const evt = appData.plan[dayIdx].events[evtIdx];
+            planExpenseTarget = { dIdx: dayIdx, eIdx: evtIdx }; // Set target
+            
+            // Map plan types to wallet types
+            const typeMap = { 'food':'飲食', 'transport':'交通', 'shop':'購物', 'hotel':'住宿', 'activity':'其他', 'star':'其他' };
+            const cat = typeMap[evt.type] || '其他';
+            
+            // Open modal with pre-filled data
+            const item = {date: appData.plan[dayIdx].date, cat: cat, name: evt.title, amount: evt.cost || '', img:null};
+            
+            showModal(`
+                <h3 class="font-bold mb-3">記帳：${evt.title}</h3>
+                <input id="exDate" type="date" value="${item.date}" class="w-full border p-2 rounded mb-2">
+                <select id="exCat" class="w-full border p-2 rounded mb-2"><option value="飲食" ${item.cat==='飲食'?'selected':''}>飲食</option><option value="交通" ${item.cat==='交通'?'selected':''}>交通</option><option value="購物" ${item.cat==='購物'?'selected':''}>購物</option><option value="其他" ${item.cat==='其他'?'selected':''}>其他</option></select>
+                <input id="exName" placeholder="項目" value="${item.name}" class="w-full border p-2 rounded mb-2">
+                <input id="exAmt" type="number" placeholder="金額" value="${item.amount}" class="w-full border p-2 rounded mb-2">
+                <label class="block w-full border-2 border-dashed p-2 text-center rounded mb-3 cursor-pointer"><i class="fa-solid fa-camera"></i> 上傳照片<input type="file" id="exFile" class="hidden" accept="image/*"></label>
+                <button onclick="saveExpense(null)" class="w-full bg-fuji text-white py-2 rounded">儲存</button>
+            `);
+        };
+
+        window.deleteExpense = function(idx) { 
+            showConfirm("刪除此筆紀錄？", () => {
+                 appData.wallet.expenses.splice(idx,1); saveData(); renderWallet(document.getElementById('app-content')); 
+            });
+        };
+        window.editExpense = function(idx) { openExpenseModal(idx); };
+
+        // Shop
+        window.deleteShopItem = function(idx) { 
+            showConfirm("刪除此商品？", () => {
+                appData.shopping.splice(idx,1); saveData(); renderShopping(document.getElementById('app-content'));
+            });
+        };
+        window.toggleBought = function(idx) { appData.shopping[idx].bought = !appData.shopping[idx].bought; saveData(); renderShopping(document.getElementById('app-content')); };
+        window.openShopModal = function() {
+            showModal(`
+                <h3 class="font-bold mb-3">新增商品</h3>
+                <input id="sName" placeholder="品名" class="w-full border p-2 rounded mb-2">
+                <input id="sLoc" placeholder="地點" class="w-full border p-2 rounded mb-2">
+                <label class="block w-full border-2 border-dashed p-2 text-center rounded mb-3 cursor-pointer"><i class="fa-solid fa-camera"></i> 上傳照片<input type="file" id="sFile" class="hidden" accept="image/*"></label>
+                <button onclick="saveShop()" class="w-full bg-sakura text-white py-2 rounded">加入</button>
+            `);
+        };
+        window.saveShop = function() {
+            const n=document.getElementById('sName').value, l=document.getElementById('sLoc').value, f=document.getElementById('sFile').files[0];
+            if(!n) return alert('請輸入名稱');
+            const save = (img) => { appData.shopping.push({id:'s_'+Date.now(), name:n, loc:l, img:img, bought:false}); saveData(); closeModal(); renderShopping(document.getElementById('app-content')); };
+            if(f) processImage(f, save); else save(null);
+        };
+
+        // List Handlers (Fixed with Custom Input)
+        window.addListItem = function() { 
+            showInput("新增清單項目", "", (val) => {
+                appData.checklist.push({id:Date.now(), text:val, done:false}); 
+                saveData(); 
+                renderList(document.getElementById('app-content')); 
+            });
+        };
+        window.editListItem = function(idx) { 
+            const item = appData.checklist[idx];
+            showInput("修改項目", item.text, (val) => {
+                item.text = val; 
+                saveData(); 
+                renderList(document.getElementById('app-content')); 
+            });
+        };
+        window.deleteListItem = function(idx) { 
+            showConfirm("刪除？", () => {
+                appData.checklist.splice(idx,1); saveData(); renderList(document.getElementById('app-content'));
+            });
+        };
+        window.toggleCheck = function(idx) { appData.checklist[idx].done = !appData.checklist[idx].done; saveData(); renderList(document.getElementById('app-content')); };
+
+        // Memo
+        window.saveMemo = function(v) { appData.memo=v; saveData(); document.getElementById('memoLinks').innerHTML=parseLinks(v); };
+
+        // Photo
+        window.addPhotoLoc = function() { showInput("新增打卡點", "", (val) => { appData.photos.push({id:'p_'+Date.now(), name:val, demo:'', userImg:null}); saveData(); renderPhoto(document.getElementById('app-content')); }); };
+        window.editPhotoLoc = function(idx) { showInput("修改名稱", appData.photos[idx].name, (val) => { appData.photos[idx].name=val; saveData(); renderPhoto(document.getElementById('app-content')); }); };
+        window.deletePhotoLoc = function(idx) { 
+            showConfirm("刪除此打卡點？", () => {
+                appData.photos.splice(idx,1); saveData(); renderPhoto(document.getElementById('app-content'));
+            });
+        };
+        window.uploadPhoto = function(type, idx, input) {
+            if(input.files && input.files[0]) {
+                processImage(input.files[0], (base64) => { 
+                    if(type === 'demo') appData.photos[idx].demo = base64;
+                    else appData.photos[idx].userImg = base64; 
+                    saveData(); renderPhoto(document.getElementById('app-content')); 
+                });
+            }
+        };
+        window.removeUserPhoto = function(idx) { 
+            showConfirm("移除照片？", () => {
+                appData.photos[idx].userImg = null; saveData(); renderPhoto(document.getElementById('app-content'));
+            });
+        };
+
+        // Utils & Calc
+        function processImage(file, cb) { const r=new FileReader(); r.onload=e=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement('canvas'); const s=800/i.width; c.width=800; c.height=i.height*s; c.getContext('2d').drawImage(i,0,0,c.width,c.height); cb(c.toDataURL('image/jpeg',0.7)); }; i.src=e.target.result; }; r.readAsDataURL(file); }
+        function viewImage(src) { document.getElementById('preview-img').src=src; document.getElementById('img-modal').classList.remove('hidden'); }
+        function closeImgModal() { document.getElementById('img-modal').classList.add('hidden'); }
+        function showModal(h) { document.getElementById('modal-content').innerHTML=h; document.getElementById('modal-overlay').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+        function parseLinks(t) { if(!t) return ''; return t.match(/(https?:\/\/[^\s]+)/g)?.map(u=>`<a href="${u}" target="_blank" class="block text-blue-400 truncate hover:underline text-xs"><i class="fa-solid fa-link"></i> ${u}</a>`).join('')||''; }
+        function scrollToTop() { window.scrollTo({top:0, behavior:'smooth'}); }
+        function getTypeName(t) {
+            const types = {activity:'活動', food:'飲食', shop:'購物', transport:'交通', hotel:'住宿', star:'重點'};
+            return types[t] || t;
+        }
+        
+        let calcExp="0";
+        window.openCalc = function() { document.getElementById('calc-modal').classList.remove('hidden'); calcExp="0"; document.getElementById('calc-display').innerText="0"; };
+        window.closeCalc = function() { document.getElementById('calc-modal').classList.add('hidden'); };
+        window.calcInput = function(v) { 
+            if(v==='C') calcExp="0"; else if(v==='del') calcExp=calcExp.slice(0,-1)||'0'; else if(v==='=') try{calcExp=eval(calcExp).toString()}catch{calcExp='Error'} else calcExp=calcExp==='0'&&!['.','/','*','+','-'].includes(v)?v:calcExp+v;
+            document.getElementById('calc-display').innerText=calcExp;
+        };
+        window.useCalcResult = function() { closeCalc(); openExpenseModal(null, calcExp); };
+        
+        // Banner - No upload, static info
+        window.openBannerModal = function() {
+             alert("預設封面：東京蜜月特別版");
+        };
+
+        // Init
+        // document.getElementById('banner-img').src = appData.banner; // Fixed banner now
+        fetchWeatherData('urayasu');
+        switchTab('plan');
+    </script>
+</body>
+</html>
